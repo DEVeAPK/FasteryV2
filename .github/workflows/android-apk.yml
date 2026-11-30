@@ -9,20 +9,38 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Generate Android project
-        run: flutter create --platforms=android --project-name fastery_v2 --org com.fastery .
-      - run: flutter pub get
-      - run: flutter build apk --debug
-      - uses: actions/upload-artifact@v4
+
+      - name: Extract project
+        run: |
+          unzip -q FasteryV2-0.6.1-GitHub-Android-build.zip
+          cd FasteryV2-free-0.3.0
+          flutter create --platforms=android --project-name fastery_v2 --org com.fastery .
+
+      - name: Install dependencies
+        working-directory: FasteryV2-free-0.3.0
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: FasteryV2-free-0.3.0
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: fastery-v2-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: FasteryV2-free-0.3.0/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
