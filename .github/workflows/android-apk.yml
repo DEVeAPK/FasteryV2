@@ -1,13 +1,16 @@
+
 name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -24,9 +27,10 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Extract project
+      - name: Extract project and fix source
         run: |
           unzip -q FasteryV2-0.6.1-GitHub-Android-build.zip
+          sed -i 's/Color(0xFF8C9AAF, fontSize: 12)/Color(0xFF8C9AAF), fontSize: 12/' FasteryV2-free-0.3.0/lib/main.dart
           cd FasteryV2-free-0.3.0
           flutter create --platforms=android --project-name fastery_v2 --org com.fastery .
 
